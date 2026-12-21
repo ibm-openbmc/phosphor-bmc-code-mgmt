@@ -82,8 +82,11 @@ auto CodeUpdateManager::startUpdate(int fd) -> sdbusplus::async::task<bool>
     }
 
     auto updater = Updater(ctx).service(serviceName).path(paths[0]);
-    sdbusplus::object_path objectPath = co_await updater.start_update(
-        fd, ApplyTimeIntf::RequestedApplyTimes::OnReset);
+    auto applyTime = immediateApplyTime
+                         ? ApplyTimeIntf::RequestedApplyTimes::Immediate
+                         : ApplyTimeIntf::RequestedApplyTimes::OnReset;
+    sdbusplus::object_path objectPath =
+        co_await updater.start_update(fd, applyTime);
     if (objectPath.str.empty())
     {
         lg2::error("StartUpdate failed");
