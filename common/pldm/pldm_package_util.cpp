@@ -117,12 +117,13 @@ bool fwDeviceIDRecordMatchesCompatible(const FirmwareDeviceIDRecord& record,
         return false;
     }
 
-    if (!desc.contains(PLDM_FWUP_VENDOR_DEFINED))
+    auto it = desc.find(PLDM_FWUP_VENDOR_DEFINED);
+    if (it == desc.end())
     {
         return false;
     }
 
-    auto& v = desc.at(PLDM_FWUP_VENDOR_DEFINED);
+    auto& v = it->second;
 
     if (!v->vendorDefinedDescriptorTitle.has_value())
     {
@@ -145,13 +146,14 @@ bool fwDeviceIDRecordMatchesIANA(const FirmwareDeviceIDRecord& record,
         return false;
     }
 
-    if (!desc.contains(PLDM_FWUP_IANA_ENTERPRISE_ID))
+    auto it = desc.find(PLDM_FWUP_IANA_ENTERPRISE_ID);
+    if (it == desc.end())
     {
         error("did not find iana enterprise id");
         return false;
     }
 
-    auto& viana = desc.at(PLDM_FWUP_IANA_ENTERPRISE_ID);
+    auto& viana = it->second;
 
     const DescriptorData& dd = *viana;
 
