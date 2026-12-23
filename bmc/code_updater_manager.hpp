@@ -31,8 +31,10 @@ class CodeUpdateManager
 #ifdef START_UPDATE_DBUS_INTEFACE
 
     explicit CodeUpdateManager(sdbusplus::async::context& ctx,
-                               const fs::path& sourceImagePath) :
-        ctx(ctx), sourceImagePath(sourceImagePath)
+                               const fs::path& sourceImagePath,
+                               const bool immediateApplyTime) :
+        ctx(ctx), sourceImagePath(sourceImagePath),
+        immediateApplyTime(immediateApplyTime)
     {
         ctx.spawn(run());
     }
@@ -119,6 +121,9 @@ class CodeUpdateManager
 
     /** Source image path. */
     const fs::path& sourceImagePath;
+
+    /** Boolean for immediate apply time (default is false for OnReset). */
+    const bool immediateApplyTime = false;
 
     /** The destination path for copied over image file */
     fs::path imageDstPath;

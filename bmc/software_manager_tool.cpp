@@ -13,7 +13,7 @@ int main(int argc, char** argv)
     bool resetMinLevel = false;
     bool ignoreMachineName = false;
 
-    std::string imagePath{};
+    std::vector<std::string> codeUpdateArgs{};
 
     CLI::App app{"OpenBMC software manager tool"};
 
@@ -25,9 +25,11 @@ int main(int argc, char** argv)
     app.add_flag(
         "--ignore_machine_name", ignoreMachineName,
         "Ignore the machine type to allow a firmware upgrade in the lab. For lab and testing purposes only.");
-    app.add_option("--codeupdate", imagePath,
-                   "Perform code update with new image on specified path")
-        ->type_name("TARBALL_PATH");
+    app.add_option("--codeupdate", codeUpdateArgs,
+                   "Perform code update with new image on specified path. "
+                   "[Optional] set apply time (1 = immediate)")
+        ->expected(1, 2)
+        ->type_name("TARBALL_PATH [APPLY_TIME]");
 
     CLI11_PARSE(app, argc, argv);
 
@@ -43,15 +45,18 @@ int main(int argc, char** argv)
     {
         std::ofstream outputFile("/tmp/ignore-machine-name");
     }
-    else if (!imagePath.empty())
+    else if (!codeUpdateArgs.empty())
     {
-        fs::path sourceImagePath = fs::path{imagePath};
+        fs::path sourceImagePath = fs::path{codeUpdateArgs[0]};
 
 #ifdef START_UPDATE_DBUS_INTEFACE
 
+        bool immediateApplyTime =
+            (codeUpdateArgs.size() > 1 && codeUpdateArgs[1] == "1");
+
         sdbusplus::async::context ctx;
         phosphor::software::manager::CodeUpdateManager manager(
-            ctx, sourceImagePath);
+            ctx, sourceImagePath, immediateApplyTime);
         ctx.run();
 
 #else
